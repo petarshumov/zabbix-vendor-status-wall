@@ -237,6 +237,8 @@ def cases():
     ok, why = typed(out); check('OCI5 every service object has the 13 fields with stable types', ok, why)
     check('OCI6 vendor fields unchanged in shape: phase/update_text/phase_path n/a', out['phase'] == 'n/a' and out['update_text'] == 'n/a' and out['phase_path'] == 'n/a', out)
     print('     normalized output for 206 services: %d bytes' % len(json.dumps(out)))
+    check('OCI1b two-region payload fits the 64 KB Zabbix text limit',
+          len(json.dumps(out)) < 65536, len(json.dumps(out)))
 
     d = copy.deepcopy(oci)
     setsvc(d, 'us-example-1', 'Object Storage', 'SeverelyDegraded', [INC('Degraded')])

@@ -38,6 +38,7 @@ var SERVICES_RAW = '{$OCI.SERVICES}';
 var INFORMATIONAL_STATE = 0;   // OCI "Informational" is advisory only: keep it out of the state.
 var WHOLE_WORDS = true;        // false = plain substring matching for service tokens
 var STRICT_TOKENS = true;      // a region or service token that matches nothing raises state to at least 1
+var MAX_COMPONENTS = 220;      // keep the serialized JSON under Zabbix's 64 KB Text limit
 var HEADLINE_MAX = 120;
 
 var STATUS_STATE = {
@@ -184,6 +185,9 @@ function normalize(raw) {
     }
 
     // 3. Headline.
+    if (outComps.length > MAX_COMPONENTS) {
+        return fail('too many components for one text value');
+    }
     var headline, worst, others = 0, more;
 
     if (state === 1) {
