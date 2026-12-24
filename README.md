@@ -37,7 +37,8 @@ Unknown sits above operational so a dead feed cannot show green, and below every
    - Statuspage: `{$VENDOR.COMPONENTS}`
    - OCI: `{$OCI.REGIONS}`, and optionally `{$OCI.SERVICES}`
    - Macro values must not contain a single quote, backslash, CR or newline. Zabbix substitutes the macro as plain text before the script is parsed; a quote in a name token makes the item unsupported rather than returning the `ok:0` failure object. Use tokens without apostrophes.
-5. Add scalar dependent items against `$.state`, `$.headline`, `$.phase`, `$.next_maintenance`, `$.update_age_minutes`, `$.update_text` and `$.phase_path`. Add a dependent discovery rule against `$.components` for the per-component items; `components` is an array, not a text item.
+   - Macro values are comma-separated component or service name tokens exactly as they appear in the feed, matched on whole words. An empty macro reads Unknown; an unmatched token raises state.
+5. Add scalar dependent items against `$.ok`, `$.state`, `$.headline`, `$.phase`, `$.next_maintenance`, `$.update_age_minutes`, `$.update_text` and `$.phase_path`. Add a dependent discovery rule against `$.components` for the per-component items; `components` is an array, not a text item.
 6. Run the harness before you change either script.
 
 ## Tests
@@ -45,9 +46,9 @@ Unknown sits above operational so a dead feed cannot show green, and below every
 Python 3 stdlib only. The preferred engine is Zabbix's own `zabbix_js`; the harness substitutes user macros into a temporary copy first because `zabbix_js` does not resolve them. A Node shim is included for development. The Node shim accepts ES6 syntax, so passing it does not prove the scripts are ES5; use the real Zabbix engine before deploying.
 
 ```bash
-python3 vendor_status_cases.py --zabbix-js /usr/sbin/zabbix_js
-# or
 python3 vendor_status_cases.py --duk ./duknode
+# on a Zabbix host, or with zabbix_js on PATH:
+python3 vendor_status_cases.py --zabbix-js /usr/sbin/zabbix_js
 ```
 
 Last run: `35/35 v3 checks pass` using the Node shim. A real `zabbix_js` run was not available on this machine.
@@ -77,3 +78,7 @@ The Statuspage switch defaults are `INCIDENT_FLOOR = 0` and `MAINT_FLOOR = 0`: t
 The Statuspage and OCI normalizers are complete and tested. The Azure RSS and Microsoft 365 Graph feeds from the [Field Note](https://pshumov.dev/blog/zabbix-vendor-status-wall/) use separate normalizers and are not included here.
 
 The code is written for Zabbix 7.0's Duktape ES5 preprocessing step. No lookahead regex, no timezone functions, no `Date.parse` for RFC 822 dates; the scripts carry their own timestamp parsers.
+
+## License
+
+MIT
