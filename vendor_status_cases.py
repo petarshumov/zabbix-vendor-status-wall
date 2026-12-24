@@ -13,7 +13,7 @@ so results are stable on any date.
 zabbix_js does not resolve user macros, so the runner substitutes them into a temporary copy of the
 script, exactly as the server does (plain text, unescaped). Scripts are expected next to this file.
 """
-import argparse, json, os, subprocess, sys, tempfile, copy
+import argparse, json, os, shutil, subprocess, sys, tempfile, copy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SP = os.path.join(HERE, 'vendor_status_statuspage.js')
@@ -283,6 +283,9 @@ def main():
     ap.add_argument('--show', nargs='+', metavar='ARG', help='statuspage BODY TOKENS | oci BODY REGIONS SERVICES')
     a = ap.parse_args()
     ENGINE['zabbix_js'], ENGINE['duk'] = a.zabbix_js, a.duk
+    if not a.duk and not shutil.which(a.zabbix_js):
+        print('zabbix_js not found; pass --duk ./duknode for the development shim or --zabbix-js PATH', file=sys.stderr)
+        sys.exit(2)
     if a.show:
         fam, path = a.show[0], a.show[1]
         val = open(path, encoding='utf-8').read()
