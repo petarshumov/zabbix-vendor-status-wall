@@ -55,7 +55,7 @@ var STATUS_LABEL = {
     partialoutage: 'partial outage',
     servicedown: 'service down'
 };
-// Status keys treated as "service not offered in this region" and skipped. Assumption: confirm against samples.
+// Status keys treated as "service not offered in this region" and skipped.
 var NOT_OFFERED = {notavailable: true, notapplicable: true, na: true};
 
 var REGIONS = parseTokens(REGIONS_RAW, false);

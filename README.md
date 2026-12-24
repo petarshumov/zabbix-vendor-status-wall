@@ -51,13 +51,13 @@ python3 vendor_status_cases.py --duk ./duknode
 python3 vendor_status_cases.py --zabbix-js /usr/sbin/zabbix_js
 ```
 
-Last run: `35/35 v3 checks pass` using the Node shim. A real `zabbix_js` run was not available on this machine.
+Last run: `35/35 v3 checks pass` using the Node shim. The real `zabbix_js` engine was not exercised here. `v3` is the normalizer schema version, not the release tag.
 
 Inspect one captured body. Pass the path to your own captured response; the repository does not ship a sample response file.
 
 ```bash
-python3 vendor_status_cases.py --show statuspage /path/to/summary.json VEND1
-python3 vendor_status_cases.py --show oci /path/to/components.json "us-example-1,us-example-2" ""
+python3 vendor_status_cases.py --duk ./duknode --show statuspage /path/to/summary.json VEND1
+python3 vendor_status_cases.py --duk ./duknode --show oci /path/to/components.json "us-example-1,us-example-2" ""
 ```
 
 ## Contract
@@ -71,11 +71,11 @@ The normalizer returns a JSON string with:
 
 Vendor text is treated as untrusted: HTML tags, control characters and bidi override characters are stripped. The failure branch sets `state` to `1`, except when a macro value breaks the script at parse time before that branch exists.
 
-The Statuspage switch defaults are `INCIDENT_FLOOR = 0` and `MAINT_FLOOR = 0`: the state follows the selected component status unless those switches are raised to 3 and 2. The OCI normalizer refuses more than 220 component objects with `ok:0`; keep each OCI item to two regions, because the serialized JSON approaches Zabbix's 64 KB Text limit at three.
+The Statuspage switch defaults are `INCIDENT_FLOOR = 0` and `MAINT_FLOOR = 0`: the state follows the selected component status unless those switches are raised to 3 and 2. The OCI normalizer refuses more than 220 component objects with `ok:0`; keep each OCI item to two regions, because the serialized JSON exceeds Zabbix's 64 KB Text limit with three.
 
 ## Scope
 
-The Statuspage and OCI normalizers are complete and tested. The Azure RSS and Microsoft 365 Graph feeds from the [Field Note](https://pshumov.dev/blog/zabbix-vendor-status-wall/) use separate normalizers and are not included here.
+The Statuspage and OCI normalizers are complete and tested under the Node shim. The Azure RSS and Microsoft 365 Graph feeds from the [Field Note](https://pshumov.dev/blog/zabbix-vendor-status-wall/) use separate normalizers and are not included here.
 
 The code is written for Zabbix 7.0's Duktape ES5 preprocessing step. No lookahead regex, no timezone functions, no `Date.parse` for RFC 822 dates; the scripts carry their own timestamp parsers.
 
